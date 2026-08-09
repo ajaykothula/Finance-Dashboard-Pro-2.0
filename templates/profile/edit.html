@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Edit Profile - {{ app_name }}{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1>Edit Profile</h1>
+    <a href="{{ url_for('profile.index') }}" class="btn btn-secondary">Back</a>
+</div>
+<div class="card">
+    <form method="POST" enctype="multipart/form-data" class="form-layout">
+        <div class="form-group">
+            <label for="name">Full Name</label>
+            <input type="text" id="name" name="name" value="{{ user.name }}" required>
+        </div>
+        <div class="form-group">
+            <label for="theme">Theme Preference</label>
+            <select id="theme" name="theme">
+                <option value="light" {{ user.theme == 'light' and 'selected' or '' }}>Light</option>
+                <option value="dark" {{ user.theme == 'dark' and 'selected' or '' }}>Dark</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="profile_picture">Profile Picture</label>
+            <input type="file" id="profile_picture" name="profile_picture" accept="image/png,image/jpeg,image/gif">
+        </div>
+        <button type="submit" class="btn btn-primary">Save Changes</button>
+    </form>
+</div>
+{% endblock %}

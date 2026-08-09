@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Edit Wallet - {{ app_name }}{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1>Edit Wallet</h1>
+    <a href="{{ url_for('wallets.index') }}" class="btn btn-secondary">Back</a>
+</div>
+<div class="card">
+    <form method="POST" class="form-layout">
+        <div class="form-row">
+            <div class="form-group">
+                <label for="name">Name</label>
+                <input type="text" id="name" name="name" value="{{ wallet.name }}" required>
+            </div>
+            <div class="form-group">
+                <label for="type">Type</label>
+                <select id="type" name="type" required>
+                    {% for val, label in wallet_types %}<option value="{{ val }}" {{ wallet.type == val and 'selected' or '' }}>{{ label }}</option>{% endfor %}
+                </select>
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label for="opening_balance">Opening Balance</label>
+                <input type="number" id="opening_balance" name="opening_balance" step="0.01" value="{{ wallet.opening_balance }}">
+            </div>
+            <div class="form-group">
+                <label for="currency">Currency</label>
+                <select id="currency" name="currency">
+                    {% set currencies = ['USD', 'EUR', 'GBP', 'INR', 'JPY'] %}
+                    {% for cur in currencies %}<option value="{{ cur }}" {{ wallet.currency == cur and 'selected' or '' }}>{{ cur }}</option>{% endfor %}
+                </select>
+            </div>
+        </div>
+        <div class="form-group">
+            <label for="color">Color</label>
+            <input type="color" id="color" name="color" value="{{ wallet.color }}">
+        </div>
+        <div class="form-group">
+            <label for="description">Description</label>
+            <textarea id="description" name="description" rows="2">{{ wallet.description or '' }}</textarea>
+        </div>
+        <button type="submit" class="btn btn-primary">Update Wallet</button>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% block title %}Analytics - {{ app_name }}{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1>Financial Analytics</h1>
+</div>
+<div class="chart-grid">
+    <div class="card">
+        <h3 class="card-title">Income vs Expense</h3>
+        <canvas id="chartIncomeExpense" height="200"></canvas>
+    </div>
+    <div class="card">
+        <h3 class="card-title">Monthly Trends (12 months)</h3>
+        <canvas id="chartMonthlyTrends" height="200"></canvas>
+    </div>
+    <div class="card">
+        <h3 class="card-title">Category Breakdown</h3>
+        <canvas id="chartCategory" height="200"></canvas>
+    </div>
+    <div class="card">
+        <h3 class="card-title">Wallet Distribution</h3>
+        <canvas id="chartWallet" height="200"></canvas>
+    </div>
+    <div class="card">
+        <h3 class="card-title">Net Worth Trend</h3>
+        <canvas id="chartNetWorth" height="200"></canvas>
+    </div>
+    <div class="card">
+        <h3 class="card-title">Cash Flow (6 months)</h3>
+        <canvas id="chartCashFlow" height="200"></canvas>
+    </div>
+    <div class="card">
+        <h3 class="card-title">Budget Analysis</h3>
+        <canvas id="chartBudget" height="200"></canvas>
+    </div>
+    <div class="card">
+        <h3 class="card-title">Savings Progress</h3>
+        <canvas id="chartSavings" height="200"></canvas>
+    </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+var apiBase = "{{ url_for('analytics.api_data') }}";
+document.addEventListener('DOMContentLoaded', function() {
+    function fetchChart(chart, params, builder) {
+        fetch(apiBase + params).then(function(r){return r.json();}).then(function(data){builder(data);});
+    }
+    fetchChart('ie', '?chart=income_vs_expense', function(d) {
+        new Chart(document.getElementById('chartIncomeExpense'), {
+            type: 'doughnut',
+            data: { labels: ['Income', 'Expense'], datasets: [{ data: [d.income, d.expense], backgroundColor: ['#10b981', '#ef4444'] }] },
+            options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+        });
+    });
+    fetchChart('mt', '?chart=monthly_trends', function(d) {
+        new Chart(document.getElementById('chartMonthlyTrends'), {
+            type: 'line',
+            data: { labels: d.labels, datasets: [
+                { label: 'Income', data: d.income, borderColor: '#10b981', fill: false },
+                { label: 'Expense', data: d.expense, borderColor: '#ef4444', fill: false }
+            ]},
+            options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+        });
+    });
+    fetchChart('cat', '?chart=category_analysis', function(d) {
+        new Chart(document.getElementById('chartCategory'), {
+            type: 'doughnut',
+            data: { labels: d.labels, datasets: [{ data: d.amounts, backgroundColor: d.colors }] },
+            options: { responsive: true, plugins: { legend: { position: 'right' } } }
+        });
+    });
+    fetchChart('wal', '?chart=wallet_distribution', function(d) {
+        new Chart(document.getElementById('chartWallet'), {
+            type: 'pie',
+            data: { labels: d.labels, datasets: [{ data: d.amounts, backgroundColor: d.colors }] },
+            options: { responsive: true, plugins: { legend: { position: 'right' } } }
+        });
+    });
+    fetchChart('nw', '?chart=net_worth', function(d) {
+        new Chart(document.getElementById('chartNetWorth'), {
+            type: 'line',
+            data: { labels: d.labels, datasets: [{ label: 'Net Worth', data: d.values, borderColor: '#6366f1', backgroundColor: 'rgba(99,102,241,0.1)', fill: true }] },
+            options: { responsive: true, plugins: { legend: { display: false } } }
+        });
+    });
+    fetchChart('cf', '?chart=cash_flow', function(d) {
+        new Chart(document.getElementById('chartCashFlow'), {
+            type: 'bar',
+            data: { labels: d.labels, datasets: [
+                { label: 'Income', data: d.income, backgroundColor: '#10b981' },
+                { label: 'Expense', data: d.expense, backgroundColor: '#ef4444' },
+                { label: 'Net', data: d.net, type: 'line', borderColor: '#6366f1', fill: false }
+            ]},
+            options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+        });
+    });
+    fetchChart('bud', '?chart=budget_analysis', function(d) {
+        new Chart(document.getElementById('chartBudget'), {
+            type: 'bar',
+            data: { labels: d.labels, datasets: [
+                { label: 'Spent', data: d.spent, backgroundColor: '#ef4444' },
+                { label: 'Limit', data: d.limit, backgroundColor: '#10b981' }
+            ]},
+            options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+        });
+    });
+    fetchChart('sav', '?chart=savings', function(d) {
+        new Chart(document.getElementById('chartSavings'), {
+            type: 'bar',
+            data: { labels: d.labels, datasets: [
+                { label: 'Current', data: d.current, backgroundColor: '#10b981' },
+                { label: 'Target', data: d.target, backgroundColor: '#6366f1' }
+            ]},
+            options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+        });
+    });
+});
+</script>
+{% endblock %}

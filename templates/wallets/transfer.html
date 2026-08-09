@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Transfer - {{ app_name }}{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1>Wallet Transfer</h1>
+    <a href="{{ url_for('wallets.index') }}" class="btn btn-secondary">Back</a>
+</div>
+<div class="card">
+    <form method="POST" class="form-layout">
+        <div class="form-row">
+            <div class="form-group">
+                <label for="from_wallet_id">From Wallet</label>
+                <select id="from_wallet_id" name="from_wallet_id" required>
+                    {% for w in wallets %}<option value="{{ w.id }}">{{ w.name }} ({{ w.current_balance|currency }})</option>{% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="to_wallet_id">To Wallet</label>
+                <select id="to_wallet_id" name="to_wallet_id" required>
+                    {% for w in wallets %}<option value="{{ w.id }}">{{ w.name }} ({{ w.current_balance|currency }})</option>{% endfor %}
+                </select>
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label for="amount">Amount</label>
+                <input type="number" id="amount" name="amount" step="0.01" min="0" required placeholder="0.00">
+            </div>
+            <div class="form-group">
+                <label for="fee">Transfer Fee</label>
+                <input type="number" id="fee" name="fee" step="0.01" min="0" value="0" placeholder="0.00">
+            </div>
+        </div>
+        <div class="form-group">
+            <label for="date">Date</label>
+            <input type="date" id="date" name="date" required>
+        </div>
+        <div class="form-group">
+            <label for="notes">Notes</label>
+            <textarea id="notes" name="notes" rows="2" placeholder="Optional notes"></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary">Transfer</button>
+    </form>
+</div>
+
+{% if transfers %}
+<div class="card" style="margin-top: 20px;">
+    <h3 class="card-title">Recent Transfers</h3>
+    <table class="data-table">
+        <thead><tr><th>Date</th><th>From</th><th>To</th><th>Amount</th><th>Fee</th></tr></thead>
+        <tbody>
+            {% for t in transfers %}
+            <tr>
+                <td>{{ t.date|fmtdate }}</td>
+                <td>{{ t.from_name }}</td>
+                <td>{{ t.to_name }}</td>
+                <td>{{ t.amount|currency }}</td>
+                <td>{{ t.fee|currency }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+{% endblock %}
+{% block scripts %}
+<script>document.getElementById('date').value = new Date().toISOString().split('T')[0];</script>
+{% endblock %}

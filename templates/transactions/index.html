@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}Transactions - {{ app_name }}{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1>Transactions</h1>
+    <div class="page-header-actions">
+        <a href="{{ url_for('transactions.add') }}" class="btn btn-primary">Add Transaction</a>
+    </div>
+</div>
+
+<div class="card">
+    <form method="GET" class="filter-bar">
+        <input type="text" name="q" value="{{ query }}" placeholder="Search..." class="filter-input">
+        <select name="type" class="filter-select">
+            <option value="">All Types</option>
+            <option value="income" {{ type_filter == 'income' and 'selected' or '' }}>Income</option>
+            <option value="expense" {{ type_filter == 'expense' and 'selected' or '' }}>Expense</option>
+        </select>
+        <select name="wallet" class="filter-select">
+            <option value="">All Wallets</option>
+            {% for w in wallets %}<option value="{{ w.id }}" {{ wallet_filter == w.id|string and 'selected' or '' }}>{{ w.name }}</option>{% endfor %}
+        </select>
+        <select name="category" class="filter-select">
+            <option value="">All Categories</option>
+            {% for c in categories %}<option value="{{ c.id }}" {{ category_filter == c.id|string and 'selected' or '' }}>{{ c.name }}</option>{% endfor %}
+        </select>
+        <input type="date" name="date_from" value="{{ date_from }}" class="filter-input">
+        <input type="date" name="date_to" value="{{ date_to }}" class="filter-input">
+        <button type="submit" class="btn btn-secondary">Filter</button>
+        <a href="{{ url_for('transactions.index') }}" class="btn btn-text">Clear</a>
+    </form>
+</div>
+
+<form method="POST" action="{{ url_for('transactions.bulk_delete') }}" id="bulkForm">
+<div class="card">
+    <div class="card-header-flex">
+        <h3 class="card-title">All Transactions ({{ total }})</h3>
+        <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Delete selected transactions?')">Delete Selected</button>
+    </div>
+    {% if items %}
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th><input type="checkbox" onclick="toggleAll(this)"></th>
+                <th>Date</th>
+                <th>Description</th>
+                <th>Category</th>
+                <th>Wallet</th>
+                <th>Type</th>
+                <th>Amount</th>
+                <th>Tags</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for t in items %}
+            <tr>
+                <td><input type="checkbox" name="selected_ids" value="{{ t.id }}" class="row-checkbox"></td>
+                <td>{{ t.date|fmtdate }}</td>
+                <td>{{ t.description }}</td>
+                <td>{{ t.category_name or '-' }}</td>
+                <td>{{ t.wallet_name or '-' }}</td>
+                <td><span class="badge badge-{{ t.type }}">{{ t.type|title }}</span></td>
+                <td class="amount-{{ t.type }}">{{ t.type == 'income' and '+' or '-' }}{{ t.amount|currency }}</td>
+                <td>{{ t.tags or '-' }}</td>
+                <td class="action-cell">
+                    <a href="{{ url_for('transactions.edit', txn_id=t.id) }}" class="btn-icon" title="Edit"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></a>
+                    <form method="POST" action="{{ url_for('transactions.delete', txn_id=t.id) }}" style="display:inline" onsubmit="return confirm('Delete this transaction?')">
+                        <button type="submit" class="btn-icon btn-icon-danger" title="Delete"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg></button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+        <p class="empty-state">No transactions found. <a href="{{ url_for('transactions.add') }}">Add one</a>.</p>
+    {% endif %}
+</div>
+</form>
+
+{% if total_pages > 1 %}
+<div class="pagination">
+    {% if page > 1 %}<a href="?page={{ page - 1 }}&q={{ query }}&type={{ type_filter }}&wallet={{ wallet_filter }}&category={{ category_filter }}&date_from={{ date_from }}&date_to={{ date_to }}" class="page-btn">Previous</a>{% endif %}
+    <span class="page-info">Page {{ page }} of {{ total_pages }}</span>
+    {% if page < total_pages %}<a href="?page={{ page + 1 }}&q={{ query }}&type={{ type_filter }}&wallet={{ wallet_filter }}&category={{ category_filter }}&date_from={{ date_from }}&date_to={{ date_to }}" class="page-btn">Next</a>{% endif %}
+</div>
+{% endif %}
+{% endblock %}

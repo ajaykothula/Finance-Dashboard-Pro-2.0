@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}AI Finance - {{ app_name }}{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1>AI Finance Assistant</h1>
+    <a href="{{ url_for('ai.refresh') }}" class="btn btn-secondary" id="refreshBtn">Refresh Alerts</a>
+</div>
+<div class="card">
+    <h3 class="card-title">Smart Alerts</h3>
+    {% if alerts %}
+    <div class="alert-list">
+        {% for alert in alerts %}
+        <div class="alert-item alert-{{ alert.priority }}">
+            <div class="alert-title">{{ alert.title }}</div>
+            <div class="alert-message">{{ alert.message }}</div>
+            {% if alert.suggestion %}<div class="alert-suggestion">Suggestion: {{ alert.suggestion }}</div>{% endif %}
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p class="empty-state">No alerts. Your finances look healthy!</p>
+    {% endif %}
+</div>
+<div class="card" style="margin-top: 20px;">
+    <h3 class="card-title">Notifications</h3>
+    {% if notifications %}
+    <div class="notif-list-full">
+        {% for n in notifications %}
+        <div class="notif-item {{ 'unread' if not n.is_read else '' }}">
+            <div class="notif-title">{{ n.title }}</div>
+            <div class="notif-msg">{{ n.message }}</div>
+            <span class="notif-time">{{ n.created_at|fmtdt }}</span>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p class="empty-state">No notifications.</p>
+    {% endif %}
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+document.getElementById('refreshBtn').addEventListener('click', function(e) {
+    e.preventDefault();
+    fetch(this.href).then(function(r){return r.json();}).then(function(data){
+        alert('Found ' + data.count + ' alerts.');
+        location.reload();
+    });
+});
+</script>
+{% endblock %}

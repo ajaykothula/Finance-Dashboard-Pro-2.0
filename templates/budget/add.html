@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Add Budget - {{ app_name }}{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1>Add Budget</h1>
+    <a href="{{ url_for('budgets.index') }}" class="btn btn-secondary">Back</a>
+</div>
+<div class="card">
+    <form method="POST" class="form-layout">
+        <div class="form-row">
+            <div class="form-group">
+                <label for="name">Budget Name</label>
+                <input type="text" id="name" name="name" required placeholder="e.g. Monthly Food">
+            </div>
+            <div class="form-group">
+                <label for="period">Period</label>
+                <select id="period" name="period" required>
+                    <option value="daily">Daily</option>
+                    <option value="weekly">Weekly</option>
+                    <option value="monthly" selected>Monthly</option>
+                </select>
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label for="limit_amount">Limit Amount</label>
+                <input type="number" id="limit_amount" name="limit_amount" step="0.01" min="0" required placeholder="0.00">
+            </div>
+            <div class="form-group">
+                <label for="category_id">Category (Optional)</label>
+                <select id="category_id" name="category_id">
+                    <option value="">All Categories</option>
+                    {% for c in categories %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}
+                </select>
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label for="start_date">Start Date</label>
+                <input type="date" id="start_date" name="start_date" required>
+            </div>
+            <div class="form-group">
+                <label for="end_date">End Date (Optional)</label>
+                <input type="date" id="end_date" name="end_date">
+            </div>
+        </div>
+        <button type="submit" class="btn btn-primary">Create Budget</button>
+    </form>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>document.getElementById('start_date').value = new Date().toISOString().split('T')[0].slice(0,8) + '01';</script>
+{% endblock %}

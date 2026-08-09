@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Savings Goals - {{ app_name }}{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1>Savings Goals</h1>
+    <a href="{{ url_for('savings.add') }}" class="btn btn-primary">Add Goal</a>
+</div>
+<div class="goals-grid">
+    {% if goals %}
+    {% for g in goals %}
+    {% set p = progress_list[loop.index0] %}
+    <div class="card goal-card">
+        <div class="goal-header" style="border-left: 4px solid {{ g.color }}">
+            <h3>{{ g.name }}</h3>
+            {% if p.is_complete %}<span class="badge badge-success">Complete</span>{% endif %}
+        </div>
+        <div class="goal-progress-ring">
+            <div class="progress-bar" style="width: 100%">
+                <div class="progress-fill progress-goal" style="width: {{ p.percentage }}%"></div>
+            </div>
+            <span class="goal-percentage">{{ p.percentage }}%</span>
+        </div>
+        <div class="goal-amounts">
+            <span>Current: <strong>{{ g.current_amount|currency }}</strong></span>
+            <span>Target: <strong>{{ g.target_amount|currency }}</strong></span>
+            <span>Remaining: <strong>{{ p.remaining|currency }}</strong></span>
+        </div>
+        {% if g.target_date %}<p class="goal-date">Target: {{ g.target_date|fmtdate }}</p>{% endif %}
+        <div class="goal-actions">
+            <form method="POST" action="{{ url_for('savings.contribute', goal_id=g.id) }}" class="inline-form">
+                <input type="number" name="amount" step="0.01" min="0" placeholder="Add contribution" class="filter-input" required>
+                <button type="submit" class="btn btn-primary btn-sm">Contribute</button>
+            </form>
+            <a href="{{ url_for('savings.edit', goal_id=g.id) }}" class="btn btn-secondary btn-sm">Edit</a>
+            <form method="POST" action="{{ url_for('savings.delete', goal_id=g.id) }}" style="display:inline" onsubmit="return confirm('Delete this goal?')">
+                <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+            </form>
+        </div>
+    </div>
+    {% endfor %}
+    {% else %}
+    <p class="empty-state">No savings goals. <a href="{{ url_for('savings.add') }}">Create one</a>.</p>
+    {% endif %}
+</div>
+{% endblock %}

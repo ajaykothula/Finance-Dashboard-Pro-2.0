@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Add Wallet - {{ app_name }}{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1>Add Wallet</h1>
+    <a href="{{ url_for('wallets.index') }}" class="btn btn-secondary">Back</a>
+</div>
+<div class="card">
+    <form method="POST" class="form-layout">
+        <div class="form-row">
+            <div class="form-group">
+                <label for="name">Name</label>
+                <input type="text" id="name" name="name" required placeholder="e.g. Checking Account">
+            </div>
+            <div class="form-group">
+                <label for="type">Type</label>
+                <select id="type" name="type" required>
+                    {% for val, label in wallet_types %}<option value="{{ val }}">{{ label }}</option>{% endfor %}
+                </select>
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label for="opening_balance">Opening Balance</label>
+                <input type="number" id="opening_balance" name="opening_balance" step="0.01" value="0">
+            </div>
+            <div class="form-group">
+                <label for="currency">Currency</label>
+                <select id="currency" name="currency">
+                    <option value="USD">USD ($)</option>
+                    <option value="EUR">EUR (€)</option>
+                    <option value="GBP">GBP (£)</option>
+                    <option value="INR">INR (₹)</option>
+                    <option value="JPY">JPY (¥)</option>
+                </select>
+            </div>
+        </div>
+        <div class="form-group">
+            <label for="color">Color</label>
+            <input type="color" id="color" name="color" value="#6366f1">
+        </div>
+        <div class="form-group">
+            <label for="description">Description</label>
+            <textarea id="description" name="description" rows="2" placeholder="Optional notes"></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary">Create Wallet</button>
+    </form>
+</div>
+{% endblock %}

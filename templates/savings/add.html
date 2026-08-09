@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Add Savings Goal - {{ app_name }}{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1>Add Savings Goal</h1>
+    <a href="{{ url_for('savings.index') }}" class="btn btn-secondary">Back</a>
+</div>
+<div class="card">
+    <form method="POST" class="form-layout">
+        <div class="form-row">
+            <div class="form-group">
+                <label for="name">Goal Name</label>
+                <input type="text" id="name" name="name" required placeholder="e.g. Emergency Fund">
+            </div>
+            <div class="form-group">
+                <label for="target_amount">Target Amount</label>
+                <input type="number" id="target_amount" name="target_amount" step="0.01" min="0" required placeholder="0.00">
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label for="target_date">Target Date</label>
+                <input type="date" id="target_date" name="target_date">
+            </div>
+            <div class="form-group">
+                <label for="color">Color</label>
+                <input type="color" id="color" name="color" value="#10b981">
+            </div>
+        </div>
+        <div class="form-group">
+            <label for="description">Description</label>
+            <textarea id="description" name="description" rows="3" placeholder="Why this goal?"></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary">Create Goal</button>
+    </form>
+</div>
+{% endblock %}

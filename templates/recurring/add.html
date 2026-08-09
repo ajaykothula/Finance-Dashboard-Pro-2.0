@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Add Recurring - {{ app_name }}{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1>Add Recurring Transaction</h1>
+    <a href="{{ url_for('recurring.index') }}" class="btn btn-secondary">Back</a>
+</div>
+<div class="card">
+    <form method="POST" class="form-layout">
+        <div class="form-row">
+            <div class="form-group">
+                <label for="type">Type</label>
+                <select id="type" name="type" required>
+                    <option value="expense">Expense</option>
+                    <option value="income">Income</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="amount">Amount</label>
+                <input type="number" id="amount" name="amount" step="0.01" min="0" required placeholder="0.00">
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label for="wallet_id">Wallet</label>
+                <select id="wallet_id" name="wallet_id" required>
+                    {% for w in wallets %}<option value="{{ w.id }}">{{ w.name }}</option>{% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="category_id">Category</label>
+                <select id="category_id" name="category_id">
+                    <option value="">None</option>
+                    {% for c in categories %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}
+                </select>
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label for="frequency">Frequency</label>
+                <select id="frequency" name="frequency" required>
+                    <option value="daily">Daily</option>
+                    <option value="weekly">Weekly</option>
+                    <option value="monthly" selected>Monthly</option>
+                    <option value="yearly">Yearly</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="next_date">Next Date</label>
+                <input type="date" id="next_date" name="next_date" required>
+            </div>
+        </div>
+        <div class="form-group">
+            <label for="end_date">End Date (Optional)</label>
+            <input type="date" id="end_date" name="end_date">
+        </div>
+        <div class="form-group">
+            <label for="description">Description</label>
+            <input type="text" id="description" name="description" required placeholder="e.g. Monthly Rent">
+        </div>
+        <button type="submit" class="btn btn-primary">Create Recurring Transaction</button>
+    </form>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>document.getElementById('next_date').value = new Date().toISOString().split('T')[0];</script>
+{% endblock %}

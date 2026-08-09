@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Import - {{ app_name }}{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1>Universal Import Engine</h1>
+    <a href="{{ url_for('import.upload') }}" class="btn btn-primary">Upload File</a>
+</div>
+<div class="card">
+    <h3 class="card-title">Import History</h3>
+    {% if history %}
+    <table class="data-table">
+        <thead><tr><th>Date</th><th>Filename</th><th>Total Rows</th><th>Imported</th><th>Duplicates</th><th>Status</th></tr></thead>
+        <tbody>
+            {% for h in history %}
+            <tr>
+                <td>{{ h.created_at|fmtdt }}</td>
+                <td>{{ h.filename }}</td>
+                <td>{{ h.total_rows }}</td>
+                <td>{{ h.imported_rows }}</td>
+                <td>{{ h.duplicate_rows }}</td>
+                <td><span class="badge badge-success">{{ h.status|title }}</span></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+        <p class="empty-state">No imports yet. <a href="{{ url_for('import.upload') }}">Upload a file</a>.</p>
+    {% endif %}
+</div>
+{% endblock %}

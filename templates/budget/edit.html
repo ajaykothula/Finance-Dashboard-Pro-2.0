@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Edit Budget - {{ app_name }}{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1>Edit Budget</h1>
+    <a href="{{ url_for('budgets.index') }}" class="btn btn-secondary">Back</a>
+</div>
+<div class="card">
+    <form method="POST" class="form-layout">
+        <div class="form-row">
+            <div class="form-group">
+                <label for="name">Budget Name</label>
+                <input type="text" id="name" name="name" value="{{ budget.name }}" required>
+            </div>
+            <div class="form-group">
+                <label for="period">Period</label>
+                <select id="period" name="period" required>
+                    <option value="daily" {{ budget.period == 'daily' and 'selected' or '' }}>Daily</option>
+                    <option value="weekly" {{ budget.period == 'weekly' and 'selected' or '' }}>Weekly</option>
+                    <option value="monthly" {{ budget.period == 'monthly' and 'selected' or '' }}>Monthly</option>
+                </select>
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label for="limit_amount">Limit Amount</label>
+                <input type="number" id="limit_amount" name="limit_amount" step="0.01" min="0" value="{{ budget.limit_amount }}" required>
+            </div>
+            <div class="form-group">
+                <label for="category_id">Category (Optional)</label>
+                <select id="category_id" name="category_id">
+                    <option value="">All Categories</option>
+                    {% for c in categories %}<option value="{{ c.id }}" {{ budget.category_id == c.id and 'selected' or '' }}>{{ c.name }}</option>{% endfor %}
+                </select>
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label for="start_date">Start Date</label>
+                <input type="date" id="start_date" name="start_date" value="{{ budget.start_date }}" required>
+            </div>
+            <div class="form-group">
+                <label for="end_date">End Date (Optional)</label>
+                <input type="date" id="end_date" name="end_date" value="{{ budget.end_date or '' }}">
+            </div>
+        </div>
+        <button type="submit" class="btn btn-primary">Update Budget</button>
+    </form>
+</div>
+{% endblock %}

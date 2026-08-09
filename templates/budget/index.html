@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Budget - {{ app_name }}{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1>Budget Management</h1>
+    <a href="{{ url_for('budgets.add') }}" class="btn btn-primary">Add Budget</a>
+</div>
+<div class="card">
+    {% if budgets %}
+    <table class="data-table">
+        <thead><tr><th>Name</th><th>Period</th><th>Category</th><th>Limit</th><th>Spent</th><th>Remaining</th><th>Progress</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody>
+            {% for bp in budgets %}
+            <tr>
+                <td>{{ bp.budget.name }}</td>
+                <td><span class="badge badge-info">{{ bp.budget.period|title }}</span></td>
+                <td>{{ bp.budget.category_name or 'All' }}</td>
+                <td>{{ bp.budget.limit_amount|currency }}</td>
+                <td>{{ bp.spent|currency }}</td>
+                <td>{{ bp.remaining|currency }}</td>
+                <td>
+                    <div class="progress-bar" style="max-width: 120px">
+                        <div class="progress-fill progress-{{ bp.status }}" style="width: {{ bp.percentage }}%"></div>
+                    </div>
+                    <small>{{ bp.percentage }}%</small>
+                </td>
+                <td><span class="badge badge-{{ bp.status }}">{{ bp.status|replace('_','-')|title }}</span></td>
+                <td class="action-cell">
+                    <a href="{{ url_for('budgets.edit', budget_id=bp.budget.id) }}" class="btn-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></a>
+                    <form method="POST" action="{{ url_for('budgets.delete', budget_id=bp.budget.id) }}" style="display:inline" onsubmit="return confirm('Delete this budget?')">
+                        <button type="submit" class="btn-icon btn-icon-danger"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg></button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+        <p class="empty-state">No budgets. <a href="{{ url_for('budgets.add') }}">Create one</a>.</p>
+    {% endif %}
+</div>
+{% endblock %}

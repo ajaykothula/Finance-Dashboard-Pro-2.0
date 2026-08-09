@@ -1,0 +1,203 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - {{ app_name }}{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1>Dashboard</h1>
+    <div class="page-header-actions">
+        <a href="{{ url_for('transactions.add') }}" class="btn btn-primary">Add Transaction</a>
+        <a href="{{ url_for('wallets.transfer') }}" class="btn btn-secondary">Transfer</a>
+    </div>
+</div>
+
+<!-- Financial Health Score -->
+<div class="health-score-banner">
+    <div class="health-score-circle" style="--score: {{ health_score }};">
+        <span class="health-score-value">{{ health_score }}</span>
+        <span class="health-score-label">Health Score</span>
+    </div>
+    <div class="health-score-info">
+        <h2>Financial Health</h2>
+        <p>{% if health_score >= 80 %}Excellent financial health. Keep it up!{% elif health_score >= 60 %}Good financial health with room for improvement.{% elif health_score >= 40 %}Fair financial health. Review your spending.{% else %}Poor financial health. Take action now.{% endif %}</p>
+    </div>
+</div>
+
+<!-- Summary Cards -->
+<div class="stats-grid">
+    <div class="stat-card stat-income">
+        <div class="stat-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg></div>
+        <div class="stat-info">
+            <span class="stat-label">Total Income</span>
+            <span class="stat-value">{{ income|currency }}</span>
+        </div>
+    </div>
+    <div class="stat-card stat-expense">
+        <div class="stat-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg></div>
+        <div class="stat-info">
+            <span class="stat-label">Total Expense</span>
+            <span class="stat-value">{{ expense|currency }}</span>
+        </div>
+    </div>
+    <div class="stat-card stat-net">
+        <div class="stat-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg></div>
+        <div class="stat-info">
+            <span class="stat-label">Net Worth</span>
+            <span class="stat-value">{{ net_worth|currency }}</span>
+        </div>
+    </div>
+    <div class="stat-card stat-flow">
+        <div class="stat-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M3 6h18M3 18h18"/></svg></div>
+        <div class="stat-info">
+            <span class="stat-label">Cash Flow</span>
+            <span class="stat-value">{{ cash_flow|currency }}</span>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Row -->
+<div class="chart-grid">
+    <div class="card">
+        <h3 class="card-title">Income vs Expense</h3>
+        <canvas id="incomeExpenseChart" height="200"></canvas>
+    </div>
+    <div class="card">
+        <h3 class="card-title">Category Breakdown</h3>
+        <canvas id="categoryChart" height="200"></canvas>
+    </div>
+</div>
+
+<!-- Budget & Goals Progress -->
+<div class="two-col-grid">
+    <div class="card">
+        <h3 class="card-title">Budget Progress</h3>
+        {% if budget_progress %}
+            {% for bp in budget_progress %}
+            <div class="progress-item">
+                <div class="progress-header">
+                    <span>{{ bp.budget.name }}</span>
+                    <span class="progress-amount">{{ bp.spent|currency }} / {{ bp.budget.limit_amount|currency }}</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill progress-{{ bp.status }}" style="width: {{ bp.percentage }}%"></div>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <p class="empty-state">No budgets set. <a href="{{ url_for('budgets.add') }}">Create one</a>.</p>
+        {% endif %}
+    </div>
+    <div class="card">
+        <h3 class="card-title">Savings Goals</h3>
+        {% if goal_progress %}
+            {% for gp in goal_progress %}
+            <div class="progress-item">
+                <div class="progress-header">
+                    <span>{{ gp.goal.name }}</span>
+                    <span class="progress-amount">{{ gp.goal.current_amount|currency }} / {{ gp.goal.target_amount|currency }}</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill progress-goal" style="width: {{ gp.percentage }}%"></div>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <p class="empty-state">No savings goals. <a href="{{ url_for('savings.add') }}">Create one</a>.</p>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Wallet Summary & AI Alerts -->
+<div class="two-col-grid">
+    <div class="card">
+        <h3 class="card-title">Wallet Summary</h3>
+        {% if wallets %}
+            <table class="data-table">
+                <thead><tr><th>Wallet</th><th>Type</th><th>Balance</th></tr></thead>
+                <tbody>
+                    {% for w in wallets %}
+                    <tr>
+                        <td>{{ w.name }}</td>
+                        <td><span class="badge badge-{{ w.type }}">{{ w.type|replace('_',' ')|title }}</span></td>
+                        <td>{{ w.current_balance|currency(w.currency) }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p class="empty-state">No wallets. <a href="{{ url_for('wallets.add') }}">Create one</a>.</p>
+        {% endif %}
+    </div>
+    <div class="card">
+        <h3 class="card-title">AI Alerts</h3>
+        {% if alerts %}
+            <div class="alert-list">
+                {% for alert in alerts %}
+                <div class="alert-item alert-{{ alert.priority }}">
+                    <div class="alert-title">{{ alert.title }}</div>
+                    <div class="alert-message">{{ alert.message }}</div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="empty-state">No alerts. Your finances look good!</p>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Recent Transactions -->
+<div class="card">
+    <div class="card-header-flex">
+        <h3 class="card-title">Recent Transactions</h3>
+        <a href="{{ url_for('transactions.index') }}" class="btn btn-text">View All</a>
+    </div>
+    {% if recent_txns %}
+        <table class="data-table">
+            <thead><tr><th>Date</th><th>Description</th><th>Category</th><th>Wallet</th><th>Type</th><th>Amount</th></tr></thead>
+            <tbody>
+                {% for t in recent_txns %}
+                <tr>
+                    <td>{{ t.date|fmtdate }}</td>
+                    <td>{{ t.description }}</td>
+                    <td>{{ t.category_name or '-' }}</td>
+                    <td>{{ t.wallet_name or '-' }}</td>
+                    <td><span class="badge badge-{{ t.type }}">{{ t.type|title }}</span></td>
+                    <td class="amount-{{ t.type }}">{{ t.type == 'income' and '+' or '-' }}{{ t.amount|currency }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p class="empty-state">No transactions yet. <a href="{{ url_for('transactions.add') }}">Add one</a>.</p>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    fetch("{{ url_for('dashboard.chart_data', chart_type='monthly') }}")
+        .then(r => r.json())
+        .then(data => {
+            new Chart(document.getElementById('incomeExpenseChart'), {
+                type: 'bar',
+                data: {
+                    labels: data.labels,
+                    datasets: [
+                        { label: 'Income', data: data.income, backgroundColor: '#10b981' },
+                        { label: 'Expense', data: data.expense, backgroundColor: '#ef4444' }
+                    ]
+                },
+                options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+            });
+        });
+    fetch("{{ url_for('dashboard.chart_data', chart_type='category') }}")
+        .then(r => r.json())
+        .then(data => {
+            new Chart(document.getElementById('categoryChart'), {
+                type: 'doughnut',
+                data: { labels: data.labels, datasets: [{ data: data.amounts, backgroundColor: data.colors }] },
+                options: { responsive: true, plugins: { legend: { position: 'right' } } }
+            });
+        });
+});
+</script>
+{% endblock %}

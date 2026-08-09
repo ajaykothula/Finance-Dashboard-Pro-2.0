@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}Add Transaction - {{ app_name }}{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1>Add Transaction</h1>
+    <a href="{{ url_for('transactions.index') }}" class="btn btn-secondary">Back</a>
+</div>
+<div class="card">
+    <form method="POST" enctype="multipart/form-data" class="form-layout">
+        <div class="form-row">
+            <div class="form-group">
+                <label for="type">Type</label>
+                <select id="type" name="type" required>
+                    <option value="expense">Expense</option>
+                    <option value="income">Income</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="amount">Amount</label>
+                <input type="number" id="amount" name="amount" step="0.01" min="0" required placeholder="0.00">
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label for="wallet_id">Wallet</label>
+                <select id="wallet_id" name="wallet_id" required>
+                    {% for w in wallets %}<option value="{{ w.id }}">{{ w.name }} ({{ w.current_balance|currency }})</option>{% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="category_id">Category</label>
+                <select id="category_id" name="category_id">
+                    <option value="">None</option>
+                    {% for c in categories %}<option value="{{ c.id }}">{{ c.name }} ({{ c.type }})</option>{% endfor %}
+                </select>
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label for="date">Date</label>
+                <input type="date" id="date" name="date" required>
+            </div>
+            <div class="form-group">
+                <label for="reference">Reference</label>
+                <input type="text" id="reference" name="reference" placeholder="Optional reference">
+            </div>
+        </div>
+        <div class="form-group">
+            <label for="description">Description</label>
+            <input type="text" id="description" name="description" required placeholder="Transaction description">
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label for="tags">Tags</label>
+                <input type="text" id="tags" name="tags" placeholder="comma,separated,tags">
+            </div>
+            <div class="form-group">
+                <label for="receipt">Receipt</label>
+                <input type="file" id="receipt" name="receipt" accept="image/*,.pdf">
+            </div>
+        </div>
+        <div class="form-group">
+            <label for="notes">Notes</label>
+            <textarea id="notes" name="notes" rows="3" placeholder="Additional notes"></textarea>
+        </div>
+        <div id="splitSection" class="split-section">
+            <h4>Split Transaction (Optional)</h4>
+            <div id="splitRows"></div>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="addSplitRow()">Add Split</button>
+        </div>
+        <button type="submit" class="btn btn-primary">Save Transaction</button>
+    </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+var categories = [
+    {% for c in categories %}{id: {{ c.id }}, name: "{{ c.name }}", type: "{{ c.type }}"},{% endfor %}
+];
+document.getElementById('date').value = new Date().toISOString().split('T')[0];
+function addSplitRow() {
+    var container = document.getElementById('splitRows');
+    var row = document.createElement('div');
+    row.className = 'split-row';
+    var opts = '<option value="">Select category</option>' + categories.map(function(c){return '<option value="'+c.id+'">'+c.name+'</option>';}).join('');
+    row.innerHTML = '<select name="split_category[]" class="filter-select">'+opts+'</select>' +
+        '<input type="number" name="split_amount[]" step="0.01" placeholder="Amount" class="filter-input">' +
+        '<button type="button" class="btn-icon btn-icon-danger" onclick="this.parentElement.remove()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>';
+    container.appendChild(row);
+}
+</script>
+{% endblock %}

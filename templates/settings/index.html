@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Settings - {{ app_name }}{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1>Settings</h1>
+</div>
+<form method="POST" action="{{ url_for('settings.update') }}" class="form-layout">
+    <div class="card">
+        <h3 class="card-title">Preferences</h3>
+        <div class="form-group">
+            <label for="setting_currency">Default Currency</label>
+            <select id="setting_currency" name="setting_currency">
+                {% set currencies = ['USD', 'EUR', 'GBP', 'INR', 'JPY'] %}
+                {% for cur in currencies %}
+                <option value="{{ cur }}" {{ settings.get('currency') == cur and 'selected' or '' }}>{{ cur }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="setting_date_format">Date Format</label>
+            <select id="setting_date_format" name="setting_date_format">
+                <option value="YYYY-MM-DD" {{ settings.get('date_format') == 'YYYY-MM-DD' and 'selected' or '' }}>YYYY-MM-DD</option>
+                <option value="DD/MM/YYYY" {{ settings.get('date_format') == 'DD/MM/YYYY' and 'selected' or '' }}>DD/MM/YYYY</option>
+                <option value="MM/DD/YYYY" {{ settings.get('date_format') == 'MM/DD/YYYY' and 'selected' or '' }}>MM/DD/YYYY</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="setting_email_notifications">Email Notifications</label>
+            <select id="setting_email_notifications" name="setting_email_notifications">
+                <option value="true" {{ settings.get('email_notifications') == 'true' and 'selected' or '' }}>Enabled</option>
+                <option value="false" {{ settings.get('email_notifications') == 'false' and 'selected' or '' }}>Disabled</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="setting_ai_alerts">AI Alerts</label>
+            <select id="setting_ai_alerts" name="setting_ai_alerts">
+                <option value="true" {{ settings.get('ai_alerts') != 'false' and 'selected' or '' }}>Enabled</option>
+                <option value="false" {{ settings.get('ai_alerts') == 'false' and 'selected' or '' }}>Disabled</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="setting_budget_warning_threshold">Budget Warning Threshold (%)</label>
+            <input type="number" id="setting_budget_warning_threshold" name="setting_budget_warning_threshold" min="50" max="100" value="{{ settings.get('budget_warning_threshold', '80') }}">
+        </div>
+        <button type="submit" class="btn btn-primary">Save Settings</button>
+    </div>
+</form>
+{% endblock %}

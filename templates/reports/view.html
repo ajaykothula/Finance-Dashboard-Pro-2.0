@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}{{ report.title }} - {{ app_name }}{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1>{{ report.title }}</h1>
+    <div class="page-header-actions">
+        <a href="{{ url_for('reports.index') }}" class="btn btn-secondary">Back to Reports</a>
+    </div>
+</div>
+<div class="card">
+    <p class="report-subtitle">{{ report.subtitle }}</p>
+    {% for section in report.sections %}
+    <div class="report-section">
+        <h3>{{ section.heading }}</h3>
+        <table class="data-table">
+            <thead><tr>{% for h in section.table.headers %}<th>{{ h }}</th>{% endfor %}</tr></thead>
+            <tbody>
+                {% for row in section.table.rows %}
+                <tr>{% for cell in row %}<td>{{ cell }}</td>{% endfor %}</tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

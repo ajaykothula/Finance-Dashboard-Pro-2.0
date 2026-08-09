@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Wallet History - {{ app_name }}{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1>Wallet History: {{ wallet.name }}</h1>
+    <a href="{{ url_for('wallets.index') }}" class="btn btn-secondary">Back</a>
+</div>
+<div class="card">
+    <div class="wallet-info">
+        <p><strong>Current Balance:</strong> {{ wallet.current_balance|currency }}</p>
+    </div>
+    {% if history %}
+    <table class="data-table">
+        <thead><tr><th>Date</th><th>Action</th><th>Old Balance</th><th>New Balance</th><th>Reference</th></tr></thead>
+        <tbody>
+            {% for h in history %}
+            <tr>
+                <td>{{ h.created_at|fmtdt }}</td>
+                <td>{{ h.action }}</td>
+                <td>{{ h.old_balance|currency if h.old_balance is not none else '-' }}</td>
+                <td>{{ h.new_balance|currency if h.new_balance is not none else '-' }}</td>
+                <td>{{ h.reference or '-' }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+        <p class="empty-state">No history yet.</p>
+    {% endif %}
+</div>
+{% endblock %}

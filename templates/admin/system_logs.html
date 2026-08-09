@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}System Logs - {{ app_name }}{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1>System Logs</h1>
+    <a href="{{ url_for('admin.index') }}" class="btn btn-secondary">Back to Admin</a>
+</div>
+<div class="card">
+    {% if logs %}
+    <div class="log-list">
+        {% for log in logs %}
+        <div class="log-entry">
+            <span class="log-time">{{ log.created_at|fmtdt }}</span>
+            <span class="log-action badge badge-info">{{ log.action }}</span>
+            <span class="log-module">{{ log.module }}</span>
+            <span class="log-desc">{{ log.description }}</span>
+            <span class="log-ip">{{ log.ip_address or '-' }}</span>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p class="empty-state">No system logs.</p>
+    {% endif %}
+</div>
+{% endblock %}

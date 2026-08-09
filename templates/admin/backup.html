@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Backup - {{ app_name }}{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1>Database Backup</h1>
+    <a href="{{ url_for('admin.index') }}" class="btn btn-secondary">Back to Admin</a>
+</div>
+<div class="card">
+    <form method="POST" action="{{ url_for('admin.create_backup') }}" style="margin-bottom: 20px;">
+        <button type="submit" class="btn btn-primary">Create New Backup</button>
+    </form>
+    {% if backups %}
+    <table class="data-table">
+        <thead><tr><th>Filename</th><th>Size</th><th>Date</th><th>Actions</th></tr></thead>
+        <tbody>
+            {% for b in backups %}
+            <tr>
+                <td>{{ b.name }}</td>
+                <td>{{ b.size }}</td>
+                <td>{{ b.date }}</td>
+                <td>
+                    <form method="POST" action="{{ url_for('admin.restore', backup_name=b.name) }}" style="display:inline" onsubmit="return confirm('Restore this backup? Current data will be overwritten.')">
+                        <button type="submit" class="btn btn-secondary btn-sm">Restore</button>
+                    </form>
+                    <form method="POST" action="{{ url_for('admin.delete_backup_route', backup_name=b.name) }}" style="display:inline" onsubmit="return confirm('Delete this backup?')">
+                        <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="empty-state">No backups yet.</p>
+    {% endif %}
+</div>
+{% endblock %}

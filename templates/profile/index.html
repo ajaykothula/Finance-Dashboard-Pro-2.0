@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Profile - {{ app_name }}{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1>Profile</h1>
+    <a href="{{ url_for('profile.edit') }}" class="btn btn-primary">Edit Profile</a>
+</div>
+<div class="two-col-grid">
+    <div class="card">
+        <h3 class="card-title">User Info</h3>
+        <div class="profile-info">
+            <div class="profile-avatar">
+                {% if user.profile_picture %}
+                <img src="{{ url_for('static', filename=user.profile_picture) }}" alt="Profile">
+                {% else %}
+                <div class="avatar-circle-large">{{ user.name[0]|upper }}</div>
+                {% endif %}
+            </div>
+            <div class="profile-details">
+                <p><strong>Name:</strong> {{ user.name }}</p>
+                <p><strong>Email:</strong> {{ user.email }}</p>
+                <p><strong>Role:</strong> <span class="badge badge-info">{{ user.role|title }}</span></p>
+                <p><strong>Member since:</strong> {{ user.created_at|fmtdate }}</p>
+            </div>
+        </div>
+        <a href="{{ url_for('auth.change_password') }}" class="btn btn-secondary btn-sm">Change Password</a>
+    </div>
+    <div class="card">
+        <h3 class="card-title">Statistics</h3>
+        <div class="stats-grid">
+            <div class="stat-card stat-income">
+                <div class="stat-info">
+                    <span class="stat-label">Transactions</span>
+                    <span class="stat-value">{{ stats.total_transactions }}</span>
+                </div>
+            </div>
+            <div class="stat-card stat-expense">
+                <div class="stat-info">
+                    <span class="stat-label">Wallets</span>
+                    <span class="stat-value">{{ stats.total_wallets }}</span>
+                </div>
+            </div>
+            <div class="stat-card stat-income">
+                <div class="stat-info">
+                    <span class="stat-label">Total Income</span>
+                    <span class="stat-value">{{ stats.total_income|currency }}</span>
+                </div>
+            </div>
+            <div class="stat-card stat-expense">
+                <div class="stat-info">
+                    <span class="stat-label">Total Expense</span>
+                    <span class="stat-value">{{ stats.total_expense|currency }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="card" style="margin-top: 20px;">
+    <h3 class="card-title">Login History</h3>
+    {% if login_history %}
+    <table class="data-table">
+        <thead><tr><th>Date</th><th>IP Address</th></tr></thead>
+        <tbody>
+            {% for h in login_history %}
+            <tr><td>{{ h.created_at|fmtdt }}</td><td>{{ h.ip_address or '-' }}</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="empty-state">No login history.</p>
+    {% endif %}
+</div>
+{% endblock %}

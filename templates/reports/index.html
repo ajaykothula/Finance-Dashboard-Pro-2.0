@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Reports - {{ app_name }}{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1>Financial Reports</h1>
+</div>
+<div class="card">
+    <form method="GET" action="{{ url_for('reports.generate', report_type='balance_sheet') }}" class="filter-bar" id="reportForm">
+        <select name="report_type" class="filter-select" onchange="updateReportLink(this.value)">
+            <option value="balance_sheet">Balance Sheet</option>
+            <option value="profit_loss">Profit & Loss Statement</option>
+            <option value="cash_flow">Cash Flow Statement</option>
+            <option value="general_ledger">General Ledger</option>
+            <option value="journal_entries">Journal Entries</option>
+            <option value="trial_balance">Trial Balance</option>
+            <option value="budget_report">Budget Report</option>
+            <option value="savings_report">Savings Report</option>
+            <option value="wallet_report">Wallet Report</option>
+            <option value="financial_ratios">Financial Ratios</option>
+            <option value="monthly_report">Monthly Report</option>
+            <option value="yearly_report">Yearly Report</option>
+        </select>
+        <input type="date" name="date_from" class="filter-input" placeholder="From">
+        <input type="date" name="date_to" class="filter-input" placeholder="To">
+        <select name="format" class="filter-select">
+            <option value="html">View Online</option>
+            <option value="pdf">PDF</option>
+            <option value="excel">Excel</option>
+            <option value="csv">CSV</option>
+        </select>
+        <button type="submit" class="btn btn-primary">Generate</button>
+    </form>
+</div>
+<div class="reports-grid">
+    {% set report_info = [
+        ('balance_sheet', 'Balance Sheet', 'Assets, liabilities, and equity snapshot'),
+        ('profit_loss', 'Profit & Loss', 'Income vs expenses over a period'),
+        ('cash_flow', 'Cash Flow', 'Monthly inflow and outflow analysis'),
+        ('general_ledger', 'General Ledger', 'Complete transaction ledger'),
+        ('journal_entries', 'Journal Entries', 'Double-entry journal format'),
+        ('trial_balance', 'Trial Balance', 'Debit/credit balance verification'),
+        ('budget_report', 'Budget Report', 'Budget status and utilization'),
+        ('savings_report', 'Savings Report', 'Savings goal progress'),
+        ('wallet_report', 'Wallet Report', 'Wallet balances and summary'),
+        ('financial_ratios', 'Financial Ratios', 'Key financial health metrics'),
+        ('monthly_report', 'Monthly Report', 'Last 6 months summary'),
+        ('yearly_report', 'Yearly Report', 'Yearly financial overview')
+    ] %}
+    {% for key, title, desc in report_info %}
+    <a href="{{ url_for('reports.generate', report_type=key) }}" class="report-card">
+        <h3>{{ title }}</h3>
+        <p>{{ desc }}</p>
+    </a>
+    {% endfor %}
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+function updateReportLink(val) {
+    document.getElementById('reportForm').action = '/reports/generate/' + val;
+}
+</script>
+{% endblock %}
