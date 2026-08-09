@@ -11,6 +11,7 @@
             <label for="name">Full Name</label>
             <input type="text" id="name" name="name" value="{{ user.name }}" required>
         </div>
+
         <div class="form-group">
             <label for="theme">Theme Preference</label>
             <select id="theme" name="theme">
@@ -18,11 +19,46 @@
                 <option value="dark" {{ user.theme == 'dark' and 'selected' or '' }}>Dark</option>
             </select>
         </div>
+
         <div class="form-group">
             <label for="profile_picture">Profile Picture</label>
-            <input type="file" id="profile_picture" name="profile_picture" accept="image/png,image/jpeg,image/gif">
+
+            {% if user.profile_picture %}
+                <div style="margin-bottom: 12px;">
+                    <img
+                        src="{{ url_for('static', filename=user.profile_picture) }}"
+                        alt="Current Profile Picture"
+                        style="width: 80px; height: 80px; object-fit: cover; border-radius: 50%;"
+                    >
+                </div>
+
+                <button
+                    type="submit"
+                    class="btn btn-secondary"
+                    formaction="{{ url_for('profile.remove_picture') }}"
+                    formmethod="POST"
+                    onclick="return confirm('Remove your profile picture?');"
+                    style="margin-bottom: 12px;"
+                >
+                      Remove Profile Picture
+                </button>
+            {% endif %}
+
+            <input
+                type="file"
+                id="profile_picture"
+                name="profile_picture"
+                accept="image/png,image/jpeg,image/gif"
+            >
         </div>
-        <button type="submit" class="btn btn-primary">Save Changes</button>
+
+        <button type="submit" class="btn btn-primary">
+            Save Changes
+        </button>
     </form>
 </div>
 {% endblock %}
+
+
+
+

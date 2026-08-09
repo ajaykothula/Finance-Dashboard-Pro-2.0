@@ -63,3 +63,36 @@ def edit():
         flash("Profile updated.", "success")
         return redirect(url_for("profile.index"))
     return render_template("profile/edit.html", user=current_user, active_page="profile")
+@bp.route("/remove-picture", methods=["POST"])
+@login_required
+def remove_picture():
+    old_picture = current_user.profile_picture
+
+    if old_picture:
+        file_path = os.path.join(
+            current_app.static_folder,
+            old_picture
+        )
+
+        if os.path.isfile(file_path):
+            try:
+                os.remove(file_path)
+            except OSError:
+                pass
+
+    current_user.update_profile(
+        current_user.name,
+        None,
+        current_user.theme_preference
+    )
+
+    AuditLog.create(
+        current_user.id,
+        "remove_profile_picture",
+        "profile",
+        "Removed profile picture",
+        request.remote_addr,
+    )
+
+    flash("Profile picture removed.", "success")
+    return redirect(url_for("profile.edit"))
