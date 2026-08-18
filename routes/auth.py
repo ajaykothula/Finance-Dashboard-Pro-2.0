@@ -91,29 +91,113 @@ def forgot_password():
     if request.method == "POST":
         email = request.form.get("email", "").strip()
         user = User.get_by_email(email)
+
         if user:
             token = secrets.token_urlsafe(32)
-            expires = (datetime.now() + timedelta(hours=1)).strftime("%Y-%m-%d %H:%M:%S")
+
+            expires = (
+                datetime.now() + timedelta(hours=1)
+            ).strftime("%Y-%m-%d %H:%M:%S")
+
             execute_db(
-                "INSERT INTO password_resets (user_id, token, expires_at) VALUES (?, ?, ?)",
+                "INSERT INTO password_resets "
+                "(user_id, token, expires_at) VALUES (?, ?, ?)",
                 (user.id, token, expires),
             )
-            reset_url = url_for("auth.reset_password", token=token, _external=True)
-            try:
-                from flask_mail import Mail, Message
-                mail = Mail(current_app)
-                msg = Message("Password Reset - Finance Dashboard Pro",
-                              recipients=[email])
-                msg.body = f"Click the link to reset your password: {reset_url}"
-                mail.send(msg)
-            except Exception:
-                pass
-            flash("Password reset link sent to your email (if the account exists).", "information")
-        else:
-            flash("Password reset link sent to your email (if the account exists).", "information")
-        return redirect(url_for("auth.login"))
-    return render_template("auth/forgot_password.html")
 
+            reset_url = url_for(
+                "auth.reset_password",
+                token=token,
+                _external=True,
+            )
+
+            try:
+                import smtplib
+                from email.message import EmailMessage
+
+                mail_settings = query_db(
+                    "SELECT * FROM mail_settings WHERE id = 1",
+                    one=True,
+                )
+
+                if not mail_settings:
+                    raise RuntimeError(
+                        "Mail settings have not been configured."
+                    )
+
+                smtp_server = mail_settings["smtp_server"]
+                smtp_port = int(mail_settings["smtp_port"])
+                smtp_username = mail_settings["smtp_username"]
+                smtp_password = mail_settings["smtp_password"]
+                from_email = mail_settings["from_email"]
+
+                msg = EmailMessage()
+                msg["Subject"] = (
+                    "Password Reset - Finance Dashboard Pro"
+                )
+                msg["From"] = from_email
+                msg["To"] = email
+
+                msg.set_content(
+                    f"""Hello,
+
+A password reset was requested for your Finance Dashboard Pro account.
+
+Click the link below to reset your password:
+
+{reset_url}
+
+This link expires in 1 hour.
+
+If you did not request this, you can safely ignore this email.
+
+Finance Dashboard Pro
+"""
+                )
+
+                with smtplib.SMTP(
+                    smtp_server,
+                    smtp_port,
+                    timeout=20,
+                ) as server:
+
+                    if mail_settings["use_tls"]:
+                        server.starttls()
+
+                    server.login(
+                        smtp_username,
+                        smtp_password,
+                    )
+
+                    server.send_message(msg)
+
+            except Exception as e:
+                current_app.logger.exception(
+                    "Password reset email failed: %s",
+                    e,
+                )
+                flash(
+                    "Unable to send the reset email. "
+                    "Please check the mail settings.",
+                    "error",
+                )
+            else:
+                flash(
+                    "Password reset link sent to your email "
+                    "(if the account exists).",
+                    "information",
+                )
+
+        else:
+            flash(
+                "Password reset link sent to your email "
+                "(if the account exists).",
+                "information",
+            )
+
+        return redirect(url_for("auth.login"))
+
+    return render_template("auth/forgot_password.html")
 
 @bp.route("/reset-password/<token>", methods=["GET", "POST"])
 def reset_password(token):

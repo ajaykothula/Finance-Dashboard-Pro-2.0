@@ -8,7 +8,7 @@ from flask_login import login_required, current_user
 
 from models.user import User
 from models.audit import AuditLog
-from database import query_db
+from database import query_db, execute_db
 from services.backup import backup_database, list_backups, restore_database, delete_backup
 from utils.helpers import format_datetime
 
@@ -135,7 +135,6 @@ def mail_settings():
         flash("Mail settings saved (restart required).", "success")
         return redirect(url_for("admin.mail_settings"))
     return render_template("admin/mail_settings.html", active_page="admin")
-
 
 @bp.route("/system-logs")
 @admin_required
